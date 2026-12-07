@@ -1,0 +1,12 @@
+{
+  "name": "shmirot",
+  "version": "0.1.0",
+  "description": "Guard-duty roster for a reserve unit: one post, three shifts a day, one week.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "roster": "node src/cli.js",
+    "test": "node --test"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>שיבוץ שמירות</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; background: #f6f5f2; color: #222; }
+  h1 { margin: 0 0 .25rem; }
+  p { margin: 0 0 1.5rem; color: #555; }
+  table { border-collapse: collapse; background: #fff; }
+  th, td { border: 1px solid #ddd; padding: .6rem .9rem; text-align: center; min-width: 5.5rem; }
+  th { background: #2f3b2f; color: #fff; font-weight: 600; }
+  td.weekend { background: #fff3e0; }
+  .counts { margin-top: 1.5rem; display: flex; gap: .5rem; flex-wrap: wrap; }
+  .chip { background: #fff; border: 1px solid #ddd; border-radius: 1rem; padding: .3rem .8rem; }
+</style>
+</head>
+<body>
+<h1>שיבוץ שמירות</h1>
+<p>עמדה אחת, שלוש משמרות ביום, שבוע אחד.</p>
+<table id="roster"></table>
+<div class="counts" id="counts"></div>
+<script>
+const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+const SHIFT_HE = { morning: 'בוקר 06-14', evening: 'ערב 14-22', night: 'לילה 22-06' };
+
+fetch('/api/roster').then(r => r.json()).then(roster => {
+  const table = document.getElementById('roster');
+  let html = '<tr><th></th>' + DAYS.map(d => `<th>${d}</th>`).join('') + '</tr>';
+  for (const shift of Object.keys(SHIFT_HE)) {
+    html += `<tr><th>${SHIFT_HE[shift]}</th>`;
+    for (let day = 0; day < 7; day++) {
+      const r = roster.find(x => x.day === day && x.name === shift);
+      html += `<td class="${r.weekend ? 'weekend' : ''}">${r.soldier}</td>`;
+    }
+    html += '</tr>';
+  }
+  table.innerHTML = html;
+
+  const counts = {};
+  roster.forEach(r => counts[r.soldier] = (counts[r.soldier] || 0) + 1);
+  document.getElementById('counts').innerHTML =
+    Object.entries(counts).map(([n, c]) => `<span class="chip">${n}: ${c}</span>`).join('');
+});
+</script>
+</body>
+</html>
